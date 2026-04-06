@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadDesk — CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f5f4f0;
+  --surface:   #ffffff;
+  --surface2:  #f9f8f5;
+  --border:    #e8e5de;
+  --border2:   #d8d4ca;
+  --ink:       #1a1814;
+  --ink2:      #6b6760;
+  --ink3:      #a8a49d;
+  --gold:      #c9a84c;
+  --gold-light:#fdf6e3;
+  --green:     #2d6a4f;
+  --green-l:   #d8f3dc;
+  --red:       #c1121f;
+  --red-l:     #fde8ea;
+  --blue:      #1d4e89;
+  --blue-l:    #dbeafe;
+  --amber:     #b45309;
+  --amber-l:   #fef3c7;
+  --purple:    #6d28d9;
+  --purple-l:  #ede9fe;
+  --shadow-sm: 0 1px 3px rgba(26,24,20,0.08), 0 1px 2px rgba(26,24,20,0.04);
+  --shadow:    0 4px 16px rgba(26,24,20,0.10), 0 2px 6px rgba(26,24,20,0.06);
+  --shadow-lg: 0 20px 60px rgba(26,24,20,0.16), 0 8px 24px rgba(26,24,20,0.08);
+  --radius:    14px;
+  --sidebar-w: 240px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body { background: var(--bg); color: var(--ink); font-family: 'Manrope', sans-serif; min-height: 100vh; display: flex; overflow-x: hidden; }
+
+/* ─── Sidebar ─── */
+.sidebar { width: var(--sidebar-w); background: var(--ink); min-height: 100vh; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; padding: 28px 0 24px; }
+.sb-brand { padding: 0 22px 28px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.sb-brand-name { font-family: 'Cabinet Grotesk', sans-serif; font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; line-height: 1; }
+.sb-brand-name span { color: var(--gold); }
+.sb-brand-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: rgba(255,255,255,0.3); margin-top: 4px; letter-spacing: 2px; text-transform: uppercase; }
+.sb-section { padding: 20px 14px 8px; }
+.sb-section-label { font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.25); font-family: 'JetBrains Mono', monospace; padding: 0 8px; margin-bottom: 6px; }
+.sb-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.18s; margin-bottom: 2px; }
+.sb-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+.sb-item.active { background: var(--gold); color: var(--ink); font-weight: 700; }
+.sb-item .sb-icon { font-size: 15px; width: 20px; text-align: center; }
+.sb-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; }
+.sb-item.active .sb-badge { background: rgba(26,24,20,0.25); color: var(--ink); }
+.sb-footer { margin-top: auto; padding: 0 14px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 16px; }
+.sb-user { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; }
+.sb-avatar { width: 32px; height: 32px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cabinet Grotesk', sans-serif; font-weight: 900; font-size: 13px; color: var(--ink); flex-shrink: 0; }
+.sb-user-info { flex: 1; overflow: hidden; }
+.sb-user-name { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-user-role { font-size: 10px; color: rgba(255,255,255,0.3); }
+
+/* ─── Main ─── */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ─── Topbar ─── */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
+.topbar-left { display: flex; flex-direction: column; }
+.topbar-title { font-family: 'Cabinet Grotesk', sans-serif; font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.3px; line-height: 1; }
+.topbar-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink3); background: var(--surface2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; }
+.btn-add { background: var(--ink); color: #fff; border: none; padding: 9px 18px; border-radius: 9px; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.18s; box-shadow: var(--shadow-sm); }
+.btn-add:hover { background: #2d2b26; transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-add .plus { font-size: 18px; line-height: 1; font-weight: 400; }
+
+/* ─── Content ─── */
+.content { padding: 28px 32px; flex: 1; }
+
+/* ─── Stats ─── */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); transition: all 0.2s; animation: fadeUp 0.4s ease both; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-card:nth-child(1){animation-delay:0.05s} .stat-card:nth-child(2){animation-delay:0.10s} .stat-card:nth-child(3){animation-delay:0.15s} .stat-card:nth-child(4){animation-delay:0.20s}
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+.stat-accent { position: absolute; top:0;left:0;right:0; height:3px; border-radius:var(--radius) var(--radius) 0 0; }
+.stat-icon-wrap { width:40px;height:40px; border-radius:10px; display:flex;align-items:center;justify-content:center; font-size:18px; margin-bottom:14px; }
+.stat-label { font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-family:'JetBrains Mono',monospace; }
+.stat-value { font-family:'Cabinet Grotesk',sans-serif;font-size:32px;font-weight:900;color:var(--ink);letter-spacing:-1px;line-height:1; }
+.stat-delta { font-size:11px;color:var(--ink3);margin-top:6px; }
+.stat-delta.up { color:var(--green); }
+.stat-delta.warn { color:var(--red); }
+
+/* ─── Panel ─── */
+.panel { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;animation:fadeUp 0.4s ease 0.25s both; }
+.panel-header { padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+.panel-title { font-family:'Cabinet Grotesk',sans-serif;font-size:16px;font-weight:800;color:var(--ink); }
+.panel-tools { display:flex;gap:8px;align-items:center;flex-wrap:wrap; }
+.search-box { position:relative;width:220px; }
+.search-box input { width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--ink);font-family:'Manrope',sans-serif;font-size:12px;padding:8px 12px 8px 32px;outline:none;transition:all 0.18s; }
+.search-box input:focus { border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(26,24,20,0.06); }
+.search-box input::placeholder { color:var(--ink3); }
+.search-icon { position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:13px; }
+.sel { background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--ink);font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;padding:8px 28px 8px 12px;outline:none;cursor:pointer;transition:all 0.18s;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a8a49d'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center; }
+.sel:focus { border-color:var(--ink); }
+
+/* ─── Table ─── */
+.tbl-wrap { overflow-x:auto; }
+table { width:100%;border-collapse:collapse; }
+thead { background:var(--surface2); }
+th { font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink3);padding:12px 20px;text-align:left;white-space:nowrap;cursor:pointer;user-select:none;font-weight:500;border-bottom:1px solid var(--border);transition:color 0.15s; }
+th:hover, th.sorted { color:var(--ink); }
+tbody tr { border-bottom:1px solid var(--border);transition:background 0.12s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:#faf9f6; }
+td { padding:14px 20px;vertical-align:middle; }
+.lead-name { font-weight:700;font-size:13px;color:var(--ink); }
+.lead-meta { font-size:11px;color:var(--ink3);margin-top:2px;display:flex;gap:8px;align-items:center; }
+.lead-meta-dot { width:3px;height:3px;border-radius:50%;background:var(--border2); }
+.status-pill { display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.3px;white-space:nowrap;font-family:'JetBrains Mono',monospace; }
+.status-pill .dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+.sp-new{background:var(--blue-l);color:var(--blue)} .sp-new .dot{background:var(--blue)}
+.sp-contacted{background:var(--amber-l);color:var(--amber)} .sp-contacted .dot{background:var(--amber)}
+.sp-negotiating{background:var(--purple-l);color:var(--purple)} .sp-negotiating .dot{background:var(--purple)}
+.sp-closed{background:var(--green-l);color:var(--green)} .sp-closed .dot{background:var(--green)}
+.sp-lost{background:var(--red-l);color:var(--red)} .sp-lost .dot{background:var(--red)}
+.deal-val { font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:var(--ink); }
+.deal-val.zero { color:var(--ink3); }
+.fu-chip { font-family:'JetBrains Mono',monospace;font-size:11px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px; }
+.fu-overdue { background:var(--red-l);color:var(--red);font-weight:700; }
+.fu-today   { background:var(--amber-l);color:var(--amber);font-weight:700; }
+.fu-upcoming { background:var(--surface2);color:var(--ink3);border:1px solid var(--border); }
+.fu-none { color:var(--ink3);font-size:12px; }
+.note-cell { font-size:12px;color:var(--ink2);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.row-actions { display:flex;gap:5px;opacity:0;transition:opacity 0.15s; }
+tbody tr:hover .row-actions { opacity:1; }
+.act-btn { width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink3);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all 0.15s; }
+.act-btn:hover { background:var(--ink);color:#fff;border-color:var(--ink); }
+.act-btn.del:hover { background:var(--red);border-color:var(--red); }
+.panel-footer { padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2); }
+.footer-count { font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink3); }
+.footer-total { font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink);font-weight:500; }
+.empty-row td { padding:60px 20px;text-align:center; }
+.empty-icon { font-size:36px;margin-bottom:10px;opacity:0.3; }
+.empty-text { font-size:13px;color:var(--ink3); }
+
+/* ─── Modal ─── */
+.modal-overlay { display:none;position:fixed;inset:0;background:rgba(26,24,20,0.55);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;padding:24px; }
+.modal-overlay.active { display:flex; }
+.modal { background:var(--surface);border:1px solid var(--border);border-radius:20px;width:100%;max-width:540px;padding:36px;position:relative;box-shadow:var(--shadow-lg);animation:modalIn 0.22s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes modalIn { from{opacity:0;transform:scale(0.94) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.modal-header { margin-bottom:26px; }
+.modal-title { font-family:'Cabinet Grotesk',sans-serif;font-size:22px;font-weight:900;color:var(--ink);letter-spacing:-0.5px; }
+.modal-sub { font-size:12px;color:var(--ink3);margin-top:3px; }
+.modal-close { position:absolute;top:18px;right:18px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--ink3);transition:all 0.15s; }
+.modal-close:hover { background:var(--red);color:#fff;border-color:var(--red); }
+.mrow { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+.mfield { margin-bottom:14px; }
+.mfield label { display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--ink3);margin-bottom:6px;font-family:'JetBrains Mono',monospace; }
+.mfield input,.mfield select,.mfield textarea { width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;color:var(--ink);font-family:'Manrope',sans-serif;font-size:13px;font-weight:500;padding:10px 13px;outline:none;transition:all 0.18s; }
+.mfield input:focus,.mfield select:focus,.mfield textarea:focus { border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(26,24,20,0.06); }
+.mfield input.error { border-color:var(--red); }
+.mfield input::placeholder { color:var(--ink3);font-weight:400; }
+.mfield textarea { resize:vertical;min-height:80px; }
+.mdivider { height:1px;background:var(--border);margin:16px 0; }
+.modal-actions { display:flex;gap:10px;margin-top:26px; }
+.btn-save { flex:1;background:var(--ink);color:#fff;border:none;padding:12px;border-radius:10px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.18s; }
+.btn-save:hover { background:#2d2b26; }
+.btn-cancel { background:var(--surface2);color:var(--ink2);border:1.5px solid var(--border);padding:12px 20px;border-radius:10px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.18s; }
+.btn-cancel:hover { border-color:var(--ink3);color:var(--ink); }
+
+@media (max-width:900px) { .sidebar{display:none} .main{margin-left:0} .stats{grid-template-columns:1fr 1fr} .content{padding:20px 16px} .topbar{padding:0 16px} th:nth-child(5),td:nth-child(5){display:none} }
+@media (max-width:600px) { .stats{grid-template-columns:1fr} .mrow{grid-template-columns:1fr} .search-box{width:100%} th:nth-child(4),td:nth-child(4){display:none} }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-name">Lead<span>Desk</span></div>
+    <div class="sb-brand-tag">CRM · v2.0</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-section-label">Workspace</div>
+    <div class="sb-item active"><span class="sb-icon">📋</span> All Leads <span class="sb-badge" id="sbTotal">0</span></div>
+    <div class="sb-item"><span class="sb-icon">🔔</span> Follow-ups <span class="sb-badge" id="sbDue" style="display:none">0</span></div>
+    <div class="sb-item"><span class="sb-icon">🏆</span> Closed Won</div>
+    <div class="sb-item"><span class="sb-icon">📊</span> Analytics</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-section-label">Pipeline</div>
+    <div class="sb-item"><span class="sb-icon">🔵</span> New Leads</div>
+    <div class="sb-item"><span class="sb-icon">🟡</span> Contacted</div>
+    <div class="sb-item"><span class="sb-icon">🟣</span> Negotiating</div>
+    <div class="sb-item"><span class="sb-icon">🟢</span> Closed Won</div>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">Y</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name">Your Name</div>
+        <div class="sb-user-role">Account Owner</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Lead Pipeline</div>
+      <div class="topbar-sub" id="topbarSub">Loading...</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbarDate"></div>
+      <button class="btn-add" onclick="openModal()"><span class="plus">+</span> Add Lead</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-accent" style="background:linear-gradient(90deg,#1d4e89,#3b82f6)"></div>
+        <div class="stat-icon-wrap" style="background:#dbeafe">📋</div>
+        <div class="stat-label">Total Leads</div>
+        <div class="stat-value" id="stTotal">0</div>
+        <div class="stat-delta" id="stTotalSub">All pipeline stages</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-accent" style="background:linear-gradient(90deg,#c9a84c,#f59e0b)"></div>
+        <div class="stat-icon-wrap" style="background:#fef3c7">💰</div>
+        <div class="stat-label">Pipeline Value</div>
+        <div class="stat-value" id="stValue">$0</div>
+        <div class="stat-delta" id="stValueSub">Open deals only</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-accent" style="background:linear-gradient(90deg,#c1121f,#ef4444)"></div>
+        <div class="stat-icon-wrap" style="background:#fde8ea">🔔</div>
+        <div class="stat-label">Follow-ups Due</div>
+        <div class="stat-value" id="stDue">0</div>
+        <div class="stat-delta warn" id="stDueSub">Today &amp; overdue</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-accent" style="background:linear-gradient(90deg,#2d6a4f,#10b981)"></div>
+        <div class="stat-icon-wrap" style="background:#d8f3dc">🏆</div>
+        <div class="stat-label">Closed Won</div>
+        <div class="stat-value" id="stClosed">0</div>
+        <div class="stat-delta up" id="stClosedVal">Total won value</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">All Leads</div>
+        <div class="panel-tools">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search leads..." oninput="renderTable()" />
+          </div>
+          <select class="sel" id="filterStatus" onchange="renderTable()">
+            <option value="">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Negotiating">Negotiating</option>
+            <option value="Closed">Closed Won</option>
+            <option value="Lost">Lost</option>
+          </select>
+          <select class="sel" id="filterDue" onchange="renderTable()">
+            <option value="">All Follow-ups</option>
+            <option value="overdue">⚠ Overdue</option>
+            <option value="today">🔔 Due Today</option>
+            <option value="upcoming">Upcoming</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('name')">Lead <span id="sa-name"></span></th>
+              <th onclick="sortBy('status')">Status <span id="sa-status"></span></th>
+              <th onclick="sortBy('deal')">Deal Value <span id="sa-deal"></span></th>
+              <th onclick="sortBy('followup')">Follow-up <span id="sa-followup"></span></th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="panel-footer">
+        <span class="footer-count" id="footerCount">0 leads</span>
+        <span class="footer-total" id="footerTotal"></span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add New Lead</div>
+      <div class="modal-sub">Fill in the lead details below</div>
+    </div>
+    <div class="mrow">
+      <div class="mfield"><label>Full Name *</label><input id="fName" placeholder="John Smith" /></div>
+      <div class="mfield"><label>Company</label><input id="fCompany" placeholder="Acme Ltd." /></div>
+    </div>
+    <div class="mrow">
+      <div class="mfield"><label>Email</label><input id="fEmail" type="email" placeholder="john@acme.com" /></div>
+      <div class="mfield"><label>Phone</label><input id="fPhone" placeholder="+1 555 000 0000" /></div>
+    </div>
+    <div class="mdivider"></div>
+    <div class="mrow">
+      <div class="mfield">
+        <label>Pipeline Status *</label>
+        <select id="fStatus">
+          <option value="New">🔵 New</option>
+          <option value="Contacted">🟡 Contacted</option>
+          <option value="Negotiating">🟣 Negotiating</option>
+          <option value="Closed">🟢 Closed Won</option>
+          <option value="Lost">🔴 Lost</option>
+        </select>
+      </div>
+      <div class="mfield"><label>Deal Value ($)</label><input id="fDeal" type="number" placeholder="0.00" min="0" step="0.01" /></div>
+    </div>
+    <div class="mfield"><label>Follow-up Date</label><input id="fFollowup" type="date" /></div>
+    <div class="mfield"><label>Notes</label><textarea id="fNotes" placeholder="Requirements, context, next steps..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveLead()" id="btnSave">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let leads = [], editingId = null, sortKey = 'name', sortDir = 1;
+  function uid() { return Date.now() + Math.random(); }
+  function d(offset) { const x=new Date(); x.setDate(x.getDate()+offset); return x.toISOString().split('T')[0]; }
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  leads = [
+    {id:uid(),name:'Rahul Mehta',company:'TechNova India',email:'rahul@technova.in',phone:'+91 98765 43210',status:'Contacted',deal:1500,followup:todayStr,notes:'Interested in CRM setup. Follow up after demo call.'},
+    {id:uid(),name:'Sarah Williams',company:'BluePeak Agency',email:'sarah@bluepeak.co',phone:'+44 7700 900123',status:'Negotiating',deal:3200,followup:d(1),notes:'Wants custom dashboard. Proposal sent — awaiting sign-off.'},
+    {id:uid(),name:'Ahmed Al Farsi',company:'Gulf Retail Co.',email:'ahmed@gulfretail.ae',phone:'+971 50 123 456',status:'New',deal:800,followup:d(6),notes:'Reached out via Fiverr. Initial discovery call booked.'},
+    {id:uid(),name:'Priya Nair',company:'StartupX',email:'priya@startupx.io',phone:'+91 91234 56789',status:'Closed',deal:2500,followup:'',notes:'Invoice sent and payment received. ✅'},
+    {id:uid(),name:'James Carter',company:'Carter & Sons',email:'james@cartersons.com',phone:'+1 415 555 0192',status:'Lost',deal:0,followup:'',notes:'Went with another freelancer. Budget mismatch.'},
+    {id:uid(),name:'Mei Lin',company:'Lotus Digital',email:'mei@lotusdigital.sg',phone:'+65 9123 4567',status:'Contacted',deal:1200,followup:d(-1),notes:'Called twice, no response. Sending follow-up email today.'},
+    {id:uid(),name:'Carlos Vega',company:'Vega Marketing',email:'carlos@vegamkt.mx',phone:'+52 55 1234 5678',status:'New',deal:950,followup:d(3),notes:'Referred by Rahul. Wants landing page + CRM integration.'},
+    {id:uid(),name:'Nina Johansson',company:'NordCraft',email:'nina@nordcraft.se',phone:'+46 70 123 4567',status:'Negotiating',deal:4100,followup:d(2),notes:'Large e-commerce project. Finalising scope document.'},
+  ];
+
+  function fuStatus(date) {
+    if (!date) return null;
+    const dd=new Date(date),t=new Date(); t.setHours(0,0,0,0); dd.setHours(0,0,0,0);
+    if(dd<t) return 'overdue'; if(dd.getTime()===t.getTime()) return 'today'; return 'upcoming';
+  }
+  function fmtDate(date) { if(!date) return null; return new Date(date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+  function fmtMoney(n) { if(!n||n==0) return null; return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+  function spClass(s) { return {New:'sp-new',Contacted:'sp-contacted',Negotiating:'sp-negotiating',Closed:'sp-closed',Lost:'sp-lost'}[s]||'sp-new'; }
+  function initials(name) { return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+  function avatarColor(name) {
+    const colors=['#1d4e89','#2d6a4f','#6d28d9','#b45309','#c1121f','#0f766e','#9d4edd'];
+    let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%colors.length; return colors[h];
+  }
+
+  function updateStats() {
+    const open=leads.filter(l=>l.status!=='Lost');
+    const closed=leads.filter(l=>l.status==='Closed');
+    const due=leads.filter(l=>{const s=fuStatus(l.followup);return s==='overdue'||s==='today';});
+    const pVal=open.reduce((s,l)=>s+(Number(l.deal)||0),0);
+    const cVal=closed.reduce((s,l)=>s+(Number(l.deal)||0),0);
+    document.getElementById('stTotal').textContent=leads.length;
+    document.getElementById('stValue').textContent='$'+pVal.toLocaleString();
+    document.getElementById('stDue').textContent=due.length;
+    document.getElementById('stClosed').textContent=closed.length;
+    document.getElementById('stClosedVal').textContent=cVal>0?'$'+cVal.toLocaleString()+' won':'No closed deals yet';
+    document.getElementById('stDueSub').textContent=due.length>0?`${due.length} need attention now`:'All caught up ✓';
+    document.getElementById('stDueSub').className='stat-delta'+(due.length>0?' warn':' up');
+    document.getElementById('sbTotal').textContent=leads.length;
+    const sbDue=document.getElementById('sbDue');
+    sbDue.textContent=due.length; sbDue.style.display=due.length>0?'':'none';
+    document.getElementById('topbarSub').textContent=`${leads.length} leads · $${pVal.toLocaleString()} pipeline`;
+  }
+
+  function renderTable() {
+    const search=document.getElementById('searchInput').value.toLowerCase();
+    const fS=document.getElementById('filterStatus').value;
+    const fD=document.getElementById('filterDue').value;
+    let filtered=leads.filter(l=>{
+      const ms=!search||[l.name,l.company,l.email,l.phone,l.notes].some(v=>(v||'').toLowerCase().includes(search));
+      const mSt=!fS||l.status===fS;
+      const mD=!fD||fuStatus(l.followup)===fD;
+      return ms&&mSt&&mD;
+    });
+    filtered.sort((a,b)=>{
+      let va=a[sortKey]||'',vb=b[sortKey]||'';
+      if(sortKey==='deal'){va=Number(va)||0;vb=Number(vb)||0;}
+      if(va<vb) return -sortDir; if(va>vb) return sortDir; return 0;
+    });
+    ['name','status','deal','followup'].forEach(k=>{
+      const el=document.getElementById('sa-'+k);
+      if(el) el.textContent=sortKey===k?(sortDir===1?'↑':'↓'):'';
+    });
+    const tbody=document.getElementById('tableBody');
+    if(!filtered.length) {
+      tbody.innerHTML=`<tr class="empty-row"><td colspan="6"><div class="empty-icon">📭</div><div class="empty-text">No leads match your filters.<br>Try adjusting search or filters above.</div></td></tr>`;
+    } else {
+      tbody.innerHTML=filtered.map(l=>{
+        const fs=fuStatus(l.followup),fd=fmtDate(l.followup);
+        let fuHtml=`<span class="fu-none">—</span>`;
+        if(fd){
+          if(fs==='overdue') fuHtml=`<span class="fu-chip fu-overdue">⚠ ${fd}</span>`;
+          else if(fs==='today') fuHtml=`<span class="fu-chip fu-today">🔔 Today</span>`;
+          else fuHtml=`<span class="fu-chip fu-upcoming">📅 ${fd}</span>`;
+        }
+        const money=fmtMoney(l.deal),avatarBg=avatarColor(l.name);
+        return `<tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:34px;height:34px;border-radius:50%;background:${avatarBg};display:flex;align-items:center;justify-content:center;font-family:'Cabinet Grotesk',sans-serif;font-weight:900;font-size:12px;color:#fff;flex-shrink:0;">${initials(l.name)}</div>
+              <div>
+                <div class="lead-name">${l.name}</div>
+                <div class="lead-meta">
+                  ${l.company?`<span>${l.company}</span>`:''}
+                  ${l.company&&l.email?`<span class="lead-meta-dot"></span>`:''}
+                  ${l.email?`<span>${l.email}</span>`:''}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td><span class="status-pill ${spClass(l.status)}"><span class="dot"></span>${l.status}</span></td>
+          <td><span class="deal-val ${!money?'zero':''}">${money||'—'}</span></td>
+          <td>${fuHtml}</td>
+          <td><div class="note-cell" title="${(l.notes||'').replace(/"/g,'&quot;')}">${l.notes||'—'}</div></td>
+          <td><div class="row-actions">
+            <button class="act-btn" onclick="editLead(${l.id})" title="Edit">✏️</button>
+            <button class="act-btn del" onclick="deleteLead(${l.id})" title="Delete">🗑</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+    const tot=filtered.reduce((s,l)=>s+(Number(l.deal)||0),0);
+    document.getElementById('footerCount').textContent=`${filtered.length} lead${filtered.length!==1?'s':''}`;
+    document.getElementById('footerTotal').textContent=tot>0?`Filtered pipeline: $${tot.toLocaleString()}`:'';
+    updateStats();
+  }
+
+  function sortBy(key) { sortKey===key?sortDir*=-1:(sortKey=key,sortDir=1); renderTable(); }
+
+  function openModal(lead=null) {
+    editingId=lead?.id||null;
+    document.getElementById('modalTitle').textContent=lead?'Edit Lead':'Add New Lead';
+    document.getElementById('btnSave').textContent=lead?'Save Changes':'Save Lead';
+    document.getElementById('fName').value=lead?.name||'';
+    document.getElementById('fCompany').value=lead?.company||'';
+    document.getElementById('fEmail').value=lead?.email||'';
+    document.getElementById('fPhone').value=lead?.phone||'';
+    document.getElementById('fStatus').value=lead?.status||'New';
+    document.getElementById('fDeal').value=lead?.deal||'';
+    document.getElementById('fFollowup').value=lead?.followup||'';
+    document.getElementById('fNotes').value=lead?.notes||'';
+    document.getElementById('fName').classList.remove('error');
+    document.getElementById('modal').classList.add('active');
+    setTimeout(()=>document.getElementById('fName').focus(),120);
+  }
+  function closeModal() { document.getElementById('modal').classList.remove('active'); editingId=null; }
+  function saveLead() {
+    const name=document.getElementById('fName').value.trim();
+    if(!name){document.getElementById('fName').classList.add('error');document.getElementById('fName').focus();return;}
+    const data={name,company:document.getElementById('fCompany').value.trim(),email:document.getElementById('fEmail').value.trim(),phone:document.getElementById('fPhone').value.trim(),status:document.getElementById('fStatus').value,deal:parseFloat(document.getElementById('fDeal').value)||0,followup:document.getElementById('fFollowup').value,notes:document.getElementById('fNotes').value.trim()};
+    if(editingId){const i=leads.findIndex(l=>l.id===editingId);if(i>-1)leads[i]={...leads[i],...data};}
+    else leads.unshift({id:uid(),...data});
+    closeModal(); renderTable();
+  }
+  function editLead(id){openModal(leads.find(l=>l.id===id));}
+  function deleteLead(id){if(!confirm('Delete this lead? This cannot be undone.'))return;leads=leads.filter(l=>l.id!==id);renderTable();}
+
+  document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+  document.getElementById('topbarDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  renderTable();
+</script>
+</body>
+</html>
